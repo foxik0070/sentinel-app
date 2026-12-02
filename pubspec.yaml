@@ -1,0 +1,37 @@
+name: sentinel_client
+description: "Native Flutter client for Sentinel Monitoring System v2026.06.022"
+publish_to: 'none'
+version: 2026.06.022
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  socket_io_client: ^3.0.3
+  flutter_background_service: ^5.0.5
+  flutter_local_notifications: ^21.0.0
+  shared_preferences: ^2.2.2
+  provider: ^6.1.1
+  local_auth: ^3.0.1
+  package_info_plus: ^10.1.0
+  fl_chart: ^0.69.0
+  # Otisk certifikatu pri duvere k self-signed Sentinelu (uz se resil tranzitivne).
+  crypto: ^3.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#111111" 
+  adaptive_icon_foreground: "assets/icon/icon.png"

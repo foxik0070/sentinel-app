@@ -1,0 +1,101 @@
+# Sentinel App
+![sentinel-app](app.jpg)
+![Version](https://img.shields.io/badge/version-v2026.06.022-blue)
+![License: MIT](https://img.shields.io/badge/License-MIT-cyan.svg)
+![Flutter](https://img.shields.io/badge/Flutter-3.22-blue)
+![Platform](https://img.shields.io/badge/platform-Android-green)
+
+**Native Flutter Android client for Sentinel Commander.**
+
+Sentinel App is a full-featured mobile dashboard for [Sentinel Commander](https://github.com/foxik0070/Sentinel). It provides real-time incident management, AI Autofix, P2P admin chat, and complete parity with the web UI — from a mobile device.
+
+---
+
+## Features
+
+| Category | Capabilities |
+|---|---|
+| **Dashboard** | Live incident matrix, severity filters, tag cloud, health scores |
+| **AI Autofix** | Trigger and approve SSH-based remediations from mobile |
+| **AI Chat** | Streaming chat with Sentinel LLM, RAG knowledge base |
+| **Agents** | Agent list, telemetry, health history, SMART, group management |
+| **Analytics** | Trends, heatmaps, predictions, advanced reports |
+| **Admin** | Config editor, SSH key management, API keys, audit trail, sessions |
+| **Security** | Biometric vault lock (`local_auth`), encrypted SharedPreferences |
+| **Real-time** | Socket.IO persistent connection, push notifications, live tail |
+| **P2P Chat** | Private admin-to-admin messaging via Sentinel relay |
+| **Offline mode** | Cached dashboard available when server unreachable |
+
+---
+
+## Quick Start
+
+### Requirements
+
+- Flutter 3.22+
+- Android device or emulator (API 26+)
+- Running [Sentinel Commander](https://github.com/foxik0070/Sentinel) instance
+
+### Build & Run
+
+```bash
+git clone https://github.com/foxik0070/sentinel-app
+cd sentinel-app
+flutter pub get
+flutter run                     # debug on connected device
+flutter build apk --release     # production APK
+```
+
+A pre-built APK is available in `release/sentinel_client-latest.apk`.
+
+### Connect
+
+On first launch, go to **Settings** and enter:
+- **Server URL** — `http://192.168.1.100:5050`
+- **Username / Password** — your Sentinel credentials
+- **API Token** — generated in Sentinel web UI → API Keys
+
+---
+
+## Architecture
+
+```
+Android App (Flutter/Dart)
+│
+├── REST API (httpx) ──────────────► Sentinel /api/v1/*
+├── Socket.IO (persistent WS) ─────► Sentinel real-time events
+└── Background Service (isolate) ──► 24/7 polling + notifications
+```
+
+### Key files
+
+```
+lib/
+├── main.dart                    # App entry, Provider setup
+├── providers/
+│   ├── sentinel_provider.dart   # State management, REST + WS
+│   └── chat_provider.dart       # AI chat state
+├── services/
+│   ├── api_service.dart         # REST client
+│   └── background_service.dart  # Foreground service, notifications
+└── screens/                     # 50+ screens (dashboard, agents, chat, ...)
+```
+
+---
+
+## Documentation
+
+Full documentation: **https://sentinel-docs.example.com**
+
+---
+
+## Related
+
+- [Sentinel Commander](https://github.com/foxik0070/Sentinel) — backend server
+- [sentinel-console](https://github.com/foxik0070/sentinel-console) — TUI terminal client
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE). Copyright © 2026 foxik0070.
