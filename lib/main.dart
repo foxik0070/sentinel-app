@@ -1,0 +1,271 @@
+import 'package:counts_widget/counts_widget.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'theme/app_theme.dart';
+import 'services/cert_trust.dart';
+import 'services/storage_service.dart';
+import 'services/background_service.dart';
+import 'services/licences.dart';
+import 'services/notifier.dart';
+import 'widgets/notice_text.dart';
+import 'widgets/feedback.dart';
+import 'widgets/instance_switch.dart';
+import 'l10n/strings.dart';
+import 'providers/instance_hub.dart';
+
+import 'screens/login_gate.dart';
+import 'screens/alert_tab.dart';
+import 'screens/conversation_screen.dart';
+import 'screens/duty_screen.dart';
+import 'screens/more_screen.dart';
+import 'screens/reminders_screen.dart';
+import 'screens/finding_screen.dart';
+import 'screens/findings_screen.dart';
+import 'screens/machines_screen.dart';
+import 'screens/security_tab.dart';
+import 'screens/talks_screen.dart';
+import 'l10n/tr_extension.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Sentinel often runs on its own certificate. Without this every
+  // connection ends with HandshakeException and the app never connects.
+  CertTrust.install();
+  addLicences();
+  final storage = StorageService();
+  await storage.loadSettings();
+  await Notifier.loadSecret(await SharedPreferences.getInstance());
+  await Notifier.init();
+
+  // Initialise the background engine!
+  await syncBackgroundService();
+  storage.plan();
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: storage),
+        ChangeNotifierProvider(create: (_) => InstanceHub(storage)),
+      ],
+      child: const SentinelApp(),
+    ),
+  );
+}
+
+class SentinelApp extends StatefulWidget {
+  const SentinelApp({super.key});
+  @override
+  State<SentinelApp> createState() => _SentinelAppState();
+}
+
+class _SentinelAppState extends State<SentinelApp> with WidgetsBindingObserver {
+  final _readFailureReset = ReadFailureReset();
+  final _navigator = GlobalKey<NavigatorState>();
+
+  /// When the person left the app.
+  @visibleForTesting
+  DateTime? leftAt;
+
+  /// After this time in the background the app is locked again, when the lock is turned on.
+  static const _lockAfter = Duration(minutes: 5);
+
+  // Before the first picture after the return; "back" in time counts as long.
+  void _lockAgain() {
+    final away = DateTime.now().difference(leftAt!), storage = context.read<StorageService>();
+    leftAt = null;
+    if (!storage.isBiometricEnabled || !away.isNegative && away < _lockAfter) return;
+    _navigator.currentState?.popUntil((r) => r.isFirst);
+    storage.lockAll();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final hub = context.read<InstanceHub>();
+    if (state != AppLifecycleState.paused && state != AppLifecycleState.detached && leftAt != null) _lockAgain();
+    if (state == AppLifecycleState.resumed) {
+      wakeBackgroundService();
+      context.read<StorageService>().plan();
+      hub.resumed();
+    } else if (state == AppLifecycleState.paused) {
+      leftAt = DateTime.now();
+      hub.paused();
+    }
+  }
+
+  // The `auto` preset follows the system: a change of the system setting rebuilds the app.
+  @override
+  void didChangePlatformBrightness() => setState(() {});
+
+  @override
+  Widget build(BuildContext context) {
+    final storage = Provider.of<StorageService>(context);
+    S.shown = storage.locale;
+    AppTheme.use(storage.themePreset, WidgetsBinding.instance.platformDispatcher.platformBrightness);
+    final data = AppTheme.data();
+    return MaterialApp(
+      title: 'Sentinel',
+      debugShowCheckedModeBanner: false,
+      themeMode: AppTheme.isLight ? ThemeMode.light : ThemeMode.dark,
+      theme: data,
+      darkTheme: data,
+      locale: Locale(storage.locale),
+      supportedLocales: const [Locale('cs'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      navigatorKey: _navigator,
+      navigatorObservers: [_readFailureReset],
+      home: storage.isAuthenticated ? const AppShell() : const LoginGate(),
+    );
+  }
+}
+
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  static const _tabs = [
+    (Icons.warning_amber_rounded, 'nav_findings'),
+    (Icons.shield_outlined, 'nav_security'),
+    (Icons.public_rounded, 'nav_alert'),
+    (Icons.dns_outlined, 'nav_machines'),
+    (Icons.menu_rounded, 'nav_more'),
+  ];
+
+  /// Hidden while no Sentinel has Alert for the app.
+  static const _alert = 2;
+
+  /// Positions in [_tabs].
+  int _index = 0;
+  bool _full = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Notifier.tapped.addListener(_openNotice);
+    onWidgetTap(() {
+      final i = context.read<StorageService>().current;
+      if (i != null) Notifier.tapped.value = (instance: i.id, event: '', key: '', title: '', text: '', later: false, talk: null);
+    }).catchError((Object e) => debugPrint('Widget: ${e.runtimeType}'));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openNotice());
+  }
+
+  @override
+  void dispose() {
+    Notifier.tapped.removeListener(_openNotice);
+    super.dispose();
+  }
+
+  /// A tapped notification, once the app is unlocked. It only shows; nothing can be changed from here.
+  void _openNotice() {
+    final n = Notifier.tapped.value;
+    if (n == null || !mounted) return;
+    Notifier.tapped.value = null;
+    final i = context.read<StorageService>().byId(n.instance);
+    if (i == null) return;
+    final session = context.read<InstanceHub>().session(i.id);
+    if (n.key.isEmpty && n.title.isEmpty && n.text.isEmpty) {
+      Navigator.popUntil(context, (r) => r.isFirst);
+      _go(0);
+      return;
+    }
+    if (n.talk case final talk?) {
+      final notice = (title: n.title, text: n.text);
+      if (!i.isAuthenticated || session == null) {
+        Navigator.push(context, MaterialPageRoute(builder: (_) => NoticeScreen(i.name, n.title, n.text, locked: true)));
+      } else {
+        openIn(context, session, talk.isEmpty ? const TalksScreen() : ConversationScreen(talk, notice: notice));
+      }
+      return;
+    }
+    if (n.event == 'duty' && i.isAuthenticated && session != null) {
+      openIn(context, session, const DutyScreen());
+      return;
+    }
+    if (n.later) {
+      remindLater(context, i, n.key, n.text.isEmpty ? n.title : n.text);
+      return;
+    }
+    if (n.key.isEmpty || !i.isAuthenticated || session == null) {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => NoticeScreen(i.name, n.title, n.text, locked: n.key.isNotEmpty)));
+    } else {
+      openIn(context, session, FindingScreen(session, n.key, readOnly: true, notice: (title: n.title, text: n.text)));
+    }
+  }
+
+  // Only visited tabs are built: otherwise all of them would ask the server at once.
+  final Set<int> _visited = {0};
+
+  void _go(int index) => setState(() {
+        _index = index;
+        _visited.add(index);
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    final current = context.watch<StorageService>().current?.id;
+    final alert = context.watch<InstanceHub>().anyAlert, unread = context.watch<InstanceHub>().unread;
+    if (!alert && _index == _alert) _index = 0;
+    final shown = [for (var i = 0; i < _tabs.length; i++) if (alert || i != _alert) i];
+    final screens = [
+      const FindingsScreen(),
+      const SecurityTab(),
+      AlertTab(key: ValueKey(current), visible: _index == _alert, onFull: (on) => setState(() => _full = on)),
+      const MachinesScreen(),
+      const MoreScreen(),
+    ];
+    final full = _full && _index == _alert, home = _index == 0;
+    // Back leads to the findings first and only from there out of the app. On the whole screen it belongs to the globe.
+    return PopScope(
+      canPop: home,
+      onPopInvokedWithResult: (gone, _) {
+        if (!gone && !full && !home) _go(0);
+      },
+      child: Scaffold(
+        body: IndexedStack(index: _index, children: [for (final (i, s) in screens.indexed) _visited.contains(i) && shown.contains(i) ? s : const SizedBox.shrink()]),
+        bottomNavigationBar: full ? null : Container(
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: AppTheme.line))),
+          // Five words side by side do not have the room to grow with the letters of the phone.
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.0,
+            child: NavigationBar(
+              selectedIndex: shown.indexOf(_index),
+              onDestinationSelected: (n) {
+                final i = shown[n];
+                _go(i);
+                if (i == 0) {
+                  for (final s in context.read<InstanceHub>().visible) {
+                    s.refreshIssues();
+                  }
+                }
+              },
+              destinations: [
+                for (final i in shown) NavigationDestination(
+                      icon: i == _tabs.length - 1 && unread > 0
+                          ? Badge(smallSize: 8, backgroundColor: AppTheme.accent, child: Icon(_tabs[i].$1, semanticLabel: context.tr('msg_unread', args: ['$unread'])))
+                          : Icon(_tabs[i].$1),
+                      label: context.tr(_tabs[i].$2)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
