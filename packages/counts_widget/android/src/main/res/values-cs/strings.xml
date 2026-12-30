@@ -1,0 +1,5 @@
+<resources>
+    <string name="counts_description">Počet kritických nálezů a strojů, které se neozývají</string>
+    <string name="counts_critical">kritické</string>
+    <string name="counts_offline">stroje offline</string>
+</resources>
