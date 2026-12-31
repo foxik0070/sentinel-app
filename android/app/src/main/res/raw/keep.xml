@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Named only in Dart: shrinking of resources must not remove it. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/ic_notice" />
