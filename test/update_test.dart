@@ -1,0 +1,33 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sentinel_client/services/updater.dart';
+
+void main() {
+  final sum = 'a' * 64;
+  String manifest(String version, String file, [String? hash]) => '{"version": "$version", "file": "$file", "sha256": "${hash ?? sum}"}';
+
+  test('a release is read', () {
+    expect(Updater.parse(manifest('2026.12.011', 'sentinel-app-2026.12.011.apk'))?.version, '2026.12.011');
+  });
+
+  test('the repository cannot name another file, address or a broken sum', () {
+    for (final bad in [
+      manifest('2026.12.011', 'https://example.org/x.apk'),
+      manifest('2026.12.011', '../sentinel-app-2026.12.011.apk'),
+      manifest('2026.12.011', 'sentinel-app-2026.12.010.apk'),
+      manifest('2026.12', 'sentinel-app-2026.12.apk'),
+      manifest('2026.12.011', 'sentinel-app-2026.12.011.apk', 'abc'),
+      '[]',
+      'not json',
+    ]) {
+      expect(Updater.parse(bad), isNull, reason: bad);
+    }
+  });
+
+  test('only a higher version is offered', () {
+    expect(Updater.newer('2026.12.011', '2026.12.010'), isTrue);
+    expect(Updater.newer('2027.01.001', '2026.12.099'), isTrue);
+    expect(Updater.newer('2026.12.010', '2026.12.010'), isFalse);
+    expect(Updater.newer('2026.12.009', '2026.12.010'), isFalse);
+    expect(Updater.newer('2026.12.011', '…'), isFalse);
+  });
+}
