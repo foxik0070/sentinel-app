@@ -1,0 +1,110 @@
+import 'dart:convert';
+
+import 'package:counts_widget/counts_widget.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../l10n/strings.dart';
+import '../models/issue_model.dart';
+import 'api_ext_overview.dart';
+import 'api_service.dart';
+import 'instance.dart';
+import 'json_util.dart';
+import 'planner.dart' show shortDate;
+import 'stored_notices.dart';
+import 'storage_service.dart';
+
+/// What the widget on the home screen shows: the numbers of critical findings and of machines that are offline, of all
+/// Sentinels together, and in its larger size the last critical finding. The time of the numbers is the one of the oldest
+/// answer, so an old number never looks like a new one. With the app lock on, only the time of the finding is shown.
+class Counts {
+  Counts._();
+  static const _names = 'counts';
+
+  /// Critical, offline, time of the answer, time of the last critical finding (0 = none), its words.
+  static List<dynamic>? _of(SharedPreferences prefs, Instance i) {
+    try {
+      final v = jsonDecode(prefs.getString(i.cacheKey(_names)) ?? '') as List;
+      return v.length == 5 ? v : null; // what an older version stored is read anew
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static String _line(String host, String title) => host.isEmpty ? title : '$host: $title';
+
+  /// The newest critical finding: when it appeared, in ms, and what it says.
+  static (int, String)? latest(List<IssueModel> issues) {
+    (int, String)? out;
+    for (final i in issues.where((i) => i.severity == 'critical')) {
+      final at = DateTime.tryParse(i.firstSeen.isEmpty ? i.lastSeen : i.firstSeen)?.millisecondsSinceEpoch ?? 0;
+      if (out == null || at > out.$1) out = (at, _line(i.host, i.title));
+    }
+    return out;
+  }
+
+  static int critical(List<IssueModel> issues) => issues.where((i) => i.severity == 'critical').length;
+
+  /// A machine that may be off (a notebook) is not counted, the same as in the list of machines.
+  static int offline(List<Map<String, dynamic>> machines) => machines.where((a) => !agentOnline(a) && !asBool(a['ignore_offline'])).length;
+
+  /// Asks the Sentinel unless its numbers are younger than [age]. [issues]: read by the app a moment ago.
+  static Future<void> refresh(Instance i, Duration age, {List<IssueModel>? issues}) async {
+    try {
+      if (!await widgetPlaced()) return;
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
+      if (i.noticesOnly) return await show(prefs); // only its notifications say anything
+      final at = _of(prefs, i)?[2] as int? ?? 0, now = DateTime.now().millisecondsSinceEpoch;
+      if (at <= now && now - at < age.inMilliseconds) return;
+      final api = ApiService(i), era = i.era;
+      final found = issues ?? await api.fetchActiveIssues();
+      final machines = await api.read('/api/agents/list');
+      if (!machines.ok || !i.hasSignIn || era != i.era) return;
+      final list = [for (final a in machines.data!['agents'] as List? ?? const []) if (a is Map<String, dynamic>) a];
+      final last = latest(found), locked = prefs.getBool('sentinel_bio') ?? false;
+      await prefs.setString(i.cacheKey(_names), jsonEncode([critical(found), offline(list), now, last?.$1 ?? 0, locked ? '' : last?.$2 ?? '']));
+      await show(prefs);
+    } on MissingPluginException catch (_) {
+    } catch (e) {
+      debugPrint('Widget: ${e.runtimeType}'); // outside the network: the numbers stay, with their time
+    }
+  }
+
+  /// Draws what is stored, for example after a sign-out or in another language.
+  static Future<void> show(SharedPreferences prefs) async {
+    try {
+      final all = <List<dynamic>>[], found = <(int, String)>[], locale = StorageService.localeOf(prefs);
+      for (final i in await InstanceStore.load(prefs)) {
+        final v = _of(prefs, i);
+        if (v != null) {
+          all.add(v);
+          if (v[3] as int > 0) found.add((v[3] as int, v[4] as String));
+        } else if (i.noticesOnly) {
+          found.addAll([
+            for (final n in StoredNotices.all(prefs, i))
+              if (n.kind == 'critical' && n.isFinding) (n.at.millisecondsSinceEpoch, _line(n.host, IssueModel.headline(n.text)))
+          ]);
+        }
+      }
+      int sum(int n) => all.fold(0, (s, x) => s + (x[n] as int));
+      var last = all.isEmpty ? '' : S.tr(locale, 'wi_none');
+      if (found.isNotEmpty) {
+        final (ms, words) = found.reduce((a, b) => a.$1 >= b.$1 ? a : b);
+        final at = DateTime.fromMillisecondsSinceEpoch(ms);
+        final time = '${shortDate(locale, at)} ${at.hour}:${'${at.minute}'.padLeft(2, '0')}';
+        last = (prefs.getBool('sentinel_bio') ?? false) ? '$time · ${S.tr(locale, 'wi_hidden')}' : words.isEmpty ? time : '$time · $words';
+      }
+      await showCounts(
+        critical: sum(0),
+        offline: sum(1),
+        at: all.isEmpty ? null : all.map((x) => x[2] as int).reduce((a, b) => a < b ? a : b),
+        criticalLabel: S.tr(locale, 'wi_critical'),
+        offlineLabel: S.tr(locale, 'wi_offline'),
+        last: S.tr(locale, 'wi_last'),
+        finding: last,
+      );
+    } on MissingPluginException catch (_) {}
+  }
+}
