@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-54 -54 108 108">
+<!-- Drawn for this application; tool/drawings.py makes the pictures of it. The launcher keeps a circle of radius 33. -->
+<defs><mask id="m"><rect x="-54" y="-54" width="108" height="108" fill="#fff"/><path d="M-24 -11 L-6 -7 L0 -11 L6 -7 L24 -11 L21 7 L7 9 L0 5 L-7 9 L-21 7 Z" fill="#000"/><circle cx="-12" cy="-1" r="4.200" fill="#fff"/><circle cx="12" cy="-1" r="4.200" fill="#fff"/><path d="M-6 17 V25 M0 16 V27 M6 17 V25" stroke="#000" stroke-width="3" stroke-linecap="round"/><path d="M-5 -34 L-3 -20 H3 L5 -34" fill="none" stroke="#000" stroke-width="2.600"/></mask></defs>
+<g transform="scale(0.76)"><path d="M0 -40 L33 -29 V0 C33 22 19 35 0 42 C-19 35 -33 22 -33 0 V-29 Z" fill="#fff" mask="url(#m)"/></g>
+</svg>

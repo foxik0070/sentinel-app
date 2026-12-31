@@ -1,0 +1,8 @@
+<resources>
+    <string name="counts_name">Sentinel</string>
+    <string name="counts_description">Number of critical findings and of machines that are offline</string>
+    <string name="counts_critical">critical</string>
+    <string name="counts_offline">machines offline</string>
+    <string name="counts_name_large">Sentinel: last finding</string>
+    <string name="counts_large_description">Numbers and the last critical finding</string>
+</resources>

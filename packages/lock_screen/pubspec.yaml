@@ -1,0 +1,15 @@
+name: lock_screen
+description: What a notification of Sentinel shows on a locked phone. flutter_local_notifications cannot set it.
+version: 1.0.0
+publish_to: none
+environment:
+  sdk: ^3.0.0
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: org.sentinel.lock_screen
+        pluginClass: LockScreenPlugin
