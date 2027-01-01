@@ -1,0 +1,7 @@
+<resources>
+    <color name="counts_bg">#FFFFFF</color>
+    <color name="counts_line">#E1DFDD</color>
+    <color name="counts_text">#201F1E</color>
+    <color name="counts_muted">#605E5C</color>
+    <color name="counts_red">#C21F1F</color>
+</resources>

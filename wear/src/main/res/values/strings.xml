@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_attacks">Sentinel: attacks</string>
+    <string name="tile_sentinels">Sentinel: each one</string>
+    <string name="tile_findings">Sentinel: last critical</string>
+    <string name="tile_duty">Sentinel: duty</string>
+</resources>
