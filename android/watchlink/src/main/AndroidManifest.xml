@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver android:name="cz.foxikiot.sentinel.watchlink.WatchLink" android:exported="false">
+            <intent-filter>
+                <action android:name="cz.foxikiot.sentinel.NUMBERS"/>
+            </intent-filter>
+        </receiver>
+        <provider android:name="cz.foxikiot.sentinel.watchlink.WatchState" android:authorities="${applicationId}.watchlink" android:exported="false"/>
+    </application>
+</manifest>

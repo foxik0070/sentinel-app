@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_attacks">Sentinel: útoky</string>
+    <string name="tile_sentinels">Sentinel: po jednom</string>
+    <string name="tile_findings">Sentinel: kritické</string>
+    <string name="tile_duty">Sentinel: služba</string>
+</resources>
