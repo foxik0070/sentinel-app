@@ -1,0 +1,15 @@
+name: background
+description: The permanent service of Sentinel that keeps the connections for notifications, and the check that it runs.
+version: 1.0.0
+publish_to: none
+environment:
+  sdk: ^3.0.0
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: cz.foxikiot.sentinel.background
+        pluginClass: BackgroundPlugin

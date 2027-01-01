@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- How the phone finds the watches that have this application. -->
+    <string-array name="android_wear_capabilities">
+        <item>sentinel_watch</item>
+    </string-array>
+</resources>
