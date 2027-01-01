@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The head of the start screen for Android 12+: its canvas is 288 dp, the inset makes the head as large as in the app. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/splash_head" android:inset="22%" />
