@@ -1,0 +1,54 @@
+name: sentinel_client
+description: "Native Flutter client for Sentinel"
+publish_to: 'none'
+version: 2027.01.006
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:  # the calendar and the clock of Android in Czech
+    sdk: flutter
+  http: ^1.2.0
+  socket_io_client: ^3.0.3
+  background:
+    path: packages/background
+  flutter_local_notifications: ^21.0.0
+  timezone: ^0.11.0  # the type flutter_local_notifications takes for a planned time
+  shared_preferences: ^2.2.2
+  # Password and API key in the platform keystore (Android Keystore).
+  flutter_secure_storage: ^9.2.4
+  provider: ^6.1.1
+  local_auth: ^3.0.1
+  lock_screen:
+    path: packages/lock_screen
+  counts_widget:
+    path: packages/counts_widget
+  local_auth_android: ^2.0.8  # part of local_auth: the texts of its dialog in the language of the app
+  package_info_plus: ^9.0.1
+  fl_chart: ^0.69.0
+  # SHA-256 fingerprint of the certificate of a Sentinel with a self-signed one.
+  crypto: ^3.0.3
+  # libsodium for sentinel-notify; the 4.x line needs a newer Flutter.
+  sodium: ^3.4.6
+  sodium_libs: ^3.4.6
+  # ZXing inside the app, no Google services; newer versions were not tried.
+  qr_code_scanner_plus: ^2.0.0
+  webview_flutter: ^4.14.1  # the globe of Alert
+  webview_flutter_android: ^4.12.0  # part of it: no access to files and to the place of the phone
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/drawn/
+    - assets/licences/
+    - wear/src/main/res/raw/land.bin # the land of the map of the traps
+    - HISTORY.md  # "What's new" after an update
+    - HISTORY.cs.md

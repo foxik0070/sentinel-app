@@ -1,0 +1,150 @@
+{
+ "v": 2,
+ "lang": "en",
+ "at": 1798714800000,
+ "order": [
+  "offline",
+  "duty",
+  "alert",
+  "numbers",
+  "findings"
+ ],
+ "names": true,
+ "critical": 3,
+ "offline": 1,
+ "missing": 0,
+ "left": 0,
+ "dutyUntil": 0,
+ "sentinels": [
+  {
+   "n": "Home",
+   "c": 2,
+   "o": 1,
+   "at": 1798714800000,
+   "f": [
+    [
+     "node-1",
+     "Disk is full",
+     1798714800000,
+     "05022887b22edd1d"
+    ]
+   ],
+   "d": [
+    "node-9"
+   ],
+   "t": {
+    "l1": "Novak",
+    "l2": "",
+    "to": 1798747200000
+   },
+   "a": {
+    "attacks": 5,
+    "bans": 2,
+    "places": [
+     [
+      "CN",
+      35,
+      105,
+      4
+     ]
+    ]
+   }
+  },
+  {
+   "n": "Work",
+   "c": 1,
+   "o": 0,
+   "at": 1798714800000,
+   "f": [
+    [
+     "node-2",
+     "Disk is full",
+     1798714800000,
+     "8a4d269626ca8708"
+    ]
+   ],
+   "d": [
+    "node-9"
+   ],
+   "t": {
+    "l1": "Novak",
+    "l2": "",
+    "to": 1798747200000
+   },
+   "a": {
+    "attacks": 5,
+    "bans": 2,
+    "places": [
+     [
+      "CN",
+      35,
+      105,
+      4
+     ]
+    ]
+   }
+  }
+ ],
+ "findings": [
+  [
+   "node-1",
+   "Disk is full",
+   1798714800000,
+   "Home",
+   "05022887b22edd1d"
+  ],
+  [
+   "node-2",
+   "Disk is full",
+   1798714800000,
+   "Work",
+   "8a4d269626ca8708"
+  ]
+ ],
+ "down": [
+  [
+   "node-9",
+   "Home"
+  ],
+  [
+   "node-9",
+   "Work"
+  ]
+ ],
+ "today": [
+  {
+   "s": "Home",
+   "l1": "Novak",
+   "l2": "",
+   "to": 1798747200000
+  },
+  {
+   "s": "Work",
+   "l1": "Novak",
+   "l2": "",
+   "to": 1798747200000
+  }
+ ],
+ "alert": {
+  "attacks": 10,
+  "bans": 4,
+  "places": [
+   [
+    "CN",
+    35,
+    105,
+    8
+   ]
+  ]
+ },
+ "vibrate": true,
+ "own": true,
+ "ack": true,
+ "lockOnly": true,
+ "wipe": 6,
+ "quiet": [
+  1320,
+  420
+ ],
+ "newest": 1798714800000
+}

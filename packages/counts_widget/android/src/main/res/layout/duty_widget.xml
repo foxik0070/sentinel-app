@@ -1,0 +1,10 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/counts"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center_vertical" android:padding="10dp" android:background="@drawable/counts_bg">
+    <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:maxLines="1" android:text="@string/duty_name" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/counts_muted"/>
+    <TextView android:id="@+id/duty" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:maxLines="6" android:ellipsize="end" android:text="–" android:textSize="13sp" android:textColor="@color/counts_text"/>
+    <TextView android:id="@+id/last" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:maxLines="1" android:textSize="11sp" android:textColor="@color/counts_muted"/>
+</LinearLayout>

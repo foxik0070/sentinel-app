@@ -1,0 +1,23 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Only the system may send APPWIDGET_UPDATE, so other apps cannot reach it -->
+        <receiver android:name="cz.foxikiot.sentinel.counts.CountsWidget" android:exported="true" android:label="@string/counts_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/counts_widget"/>
+        </receiver>
+        <receiver android:name="cz.foxikiot.sentinel.counts.CountsWidgetLarge" android:exported="true" android:label="@string/counts_name_large">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/counts_widget_large"/>
+        </receiver>
+        <receiver android:name="cz.foxikiot.sentinel.counts.DutyWidget" android:exported="true" android:label="@string/duty_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/duty_widget"/>
+        </receiver>
+    </application>
+</manifest>

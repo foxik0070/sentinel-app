@@ -1,0 +1,21 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver android:name="cz.foxikiot.sentinel.watchlink.WatchLink" android:exported="false">
+            <intent-filter>
+                <action android:name="cz.foxikiot.sentinel.NUMBERS"/>
+            </intent-filter>
+        </receiver>
+        <provider android:name="cz.foxikiot.sentinel.watchlink.WatchState" android:authorities="${applicationId}.watchlink" android:exported="false"/>
+        <receiver android:name="cz.foxikiot.sentinel.watchlink.AnswerSender" android:exported="false">
+            <intent-filter>
+                <action android:name="cz.foxikiot.sentinel.WATCH_ANSWER"/>
+            </intent-filter>
+        </receiver>
+        <service android:name="cz.foxikiot.sentinel.watchlink.AskListener" android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED"/>
+                <data android:scheme="wear" android:host="*" android:path="/sentinel/ask"/>
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

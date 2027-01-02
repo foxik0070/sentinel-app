@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only when the person switches on the full screen for critical findings during their duty -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+    <application>
+        <activity android:name="org.sentinel.lock_screen.AlarmActivity" android:exported="false" android:excludeFromRecents="true"
+            android:launchMode="singleTask" android:taskAffinity="" android:theme="@android:style/Theme.Material.NoActionBar"/>
+    </application>
+</manifest>

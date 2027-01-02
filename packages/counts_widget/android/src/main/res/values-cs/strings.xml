@@ -1,0 +1,9 @@
+<resources>
+    <string name="counts_description">Počet kritických nálezů a strojů, které se neozývají</string>
+    <string name="counts_critical">kritické</string>
+    <string name="counts_offline">stroje offline</string>
+    <string name="counts_name_large">Sentinel: poslední nález</string>
+    <string name="counts_large_description">Počty a poslední kritický nález</string>
+    <string name="duty_name">Sentinel: služba dne</string>
+    <string name="duty_description">Kdo má právě službu a kdy ji máte vy</string>
+</resources>

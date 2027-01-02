@@ -1,0 +1,24 @@
+group = "org.sentinel.lock_screen"
+version = "1.0"
+apply plugin: "com.android.library"
+apply plugin: "kotlin-android"
+android {
+    namespace = "org.sentinel.lock_screen"
+    compileSdk = 36
+    defaultConfig { minSdk = 26 }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+// What the full screen decides is tested without Android.
+dependencies {
+    testImplementation libs.junit
+}
